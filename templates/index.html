@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html> <!-- Root element that wraps all content on the entire webpage -->
+<head> <!-- Container for page metadata, titles, and structural CSS styling instructions -->
+    <title>AeroMaster Dashboard</title> <!-- Defines the text shown on the browser's tab for this webpage -->
+    <style> /* Encloses all CSS rules used to style the visual appearance of the elements */
+        body { font-family: 'Segoe UI', sans-serif; margin: 30px; } /* Sets global text font style and adds 30px of breathing room around screen edges */
+        .stats-container { display: flex; gap: 20px; margin-bottom: 25px; } /* Aligns child elements horizontally in a row with 20px spacing between them */
+        .stat-card { flex: 1; padding: 20px; border-radius: 10px; color: white; font-weight: bold; } /* Makes card boxes stretch equally, adds internal spacing, and rounds corners */
+        .total { background: #003366; } 
+        .active { background: #28a745; }
+        .maint { background: #dc3545; }
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 25px; } /* Styles content sections as white boxes with rounded corners and subtle drop shadows */
+        h1, h2 { color: #003366; } 
+        table { width: 100%; border-collapse: collapse; } /* Makes data grids span full container width and merges double borders into single lines */
+        th, td { padding: 12px; border-bottom: 1px solid #000; text-align: left; } /* Adds inner padding and a crisp bottom line separation to grid headers and cells */
+        .status-pill { padding: 5px 10px; border-radius: 20px; color: white; text-transform: uppercase; } /* Styles text status tags as rounded pill shapes with capitalized letters */
+        .bg-Active { background: #28a745; }
+        .bg-Maintenance { background: #dc3545; }
+        .btn { padding: 8px 12px; cursor: pointer; color: white; font-weight: bold; text-decoration: none; border-radius: 5px; } /* Turns standard text or buttons into clickable, padded interface links */
+        .btn-reg { background: #003366; }
+        .btn-del { background: #ff4d4d; font-size: 11px; }
+    </style> /* Closes the CSS style block */
+</head> <!-- Closes the metadata head block -->
+<body> <!-- Container for all visible webpage content, text, data tables, and input forms -->
+
+    <h1>Aircraft Fleet & Maintenance System</h1> <!-- Primary page heading displayed in large, bold text at the top -->
+    
+    <div class="stats-container"> <!-- Structural flex container grouping the main operational metric boxes side-by-side -->
+        <div class="stat-card total">Total Fleet: {{ total }}</div>
+        <div class="stat-card active">Active Units: {{ active }}</div> <!-- Box displaying dynamic active count with green styling -->
+        <div class="stat-card maint">In Maintenance: {{ maint }}</div> 
+    </div> <!-- Closes metrics container layout -->
+
+    <div class="card"> <!-- Content wrapper box enclosing the aircraft registration and logging forms -->
+        <h2>Register & Log Tasks</h2> <!-- Medium-sized section heading for the interactive input area -->
+        <form action="/add_plane" method="POST" style="margin-bottom: 15px;"> <!-- Sends newly registered aircraft inputs to server database path securely -->
+            <input type="text" name="tail" placeholder="Tail #" required> 
+            <input type="text" name="model" placeholder="Model" required> <!-- Text field for typing manufacturer model name, mandatory to fill out -->
+            <select name="status"> 
+                <option value="Active">Active</option> <!-- Selection choice representing fully operational aircraft status -->
+                <option value="Maintenance">Maintenance</option> <!-- Selection choice representing aircraft grounded for mechanical service -->
+            </select> <!-- Closes status selection dropdown -->
+            <button type="submit" class="btn btn-reg">Register</button> <!-- Submits the input aircraft registration details to server path -->
+        </form> <!-- Closes plane registration form interface -->
+        
+        <form action="/add_log" method="POST"> <!-- Sends new maintenance work log entries to server database path securely -->
+            <select name="aid"> <!-- Dropdown selection list containing existing aircraft pulled from fleet inventory -->
+                {% for plane in fleet %} <!-- Dynamic loop code iterating through all available planes in system database -->
+                <option value="{{ plane.id }}">{{ plane.tail }}</option> <!-- Populates a dropdown option line displaying plane tail number with hidden ID backend code -->
+                {% endfor %} <!-- Ends dynamic loop code for dropdown options generation -->
+            </select> <!-- Closes vehicle list selection dropdown -->
+            <input type="text" name="task" placeholder="Task Detail" required> <!-- Text field for describing specific technical maintenance action performed, mandatory -->
+            <input type="date" name="date" required> <!-- Date selector tool showing native browser calendar popup, mandatory -->
+            <button type="submit" class="btn btn-reg">Save Log</button> <!-- Submits maintenance work entries to log archive database -->
+        </form> <!-- Closes work logging form interface -->
+    </div> <!-- Closes control panel content card block -->
+
+    <div class="card"> <!-- Content wrapper box enclosing the live operational tracking grid -->
+        <h2>Active Fleet Status</h2> <!-- Section heading for current inventory status tracking table -->
+        <table> <!-- Grid layout engine used to organize current aircraft information neatly in rows -->
+            <tr> <!-- Defines the primary header row mapping horizontal data point labels -->
+                <th>Tail #</th> <!-- Table header cell identifying registration column values -->
+                <th>Model</th> <!-- Table header cell identifying manufacturing type column values -->
+                <th>Health Status</th> <!-- Table header cell identifying operational state column values -->
+                <th>Action</th> <!-- Table header cell identifying interactive administrative operation column values -->
+            </tr> <!-- Closes primary header row definition -->
+            {% for plane in fleet %} <!-- Dynamic loop code generating custom table grid row for every entry in data system -->
+            <tr> <!-- Creates standard data record container row mapping horizontal columns for single aircraft -->
+                <td><strong>{{ plane.tail }}</strong></td> <!-- Cell containing bold text displaying unique tail number identification string -->
+                <td>{{ plane.model }}</td> <!-- Cell displaying aircraft manufacturer type text string -->
+                <td><span class="status-pill bg-{{ plane.status }}">{{ plane.status }}</span></td> <!-- Inline text span displaying color-coded operational pill badge -->
+                <td><a href="/delete/{{ plane.id }}" class="btn btn-del">Delete</a></td> 
+            </tr>
+            {% endfor %} <!-- Ends dynamic data loop iteration block for tracking grid -->
+        </table> 
+    </div> 
+
+    <div class="card"> <!-- Content wrapper box enclosing database history archive data log grid -->
+        <h2>Maintenance Audit Trail</h2>
+        <table>
+            <tr> 
+                <th>Aircraft</th> 
+                <th>Task</th>
+                <th>Date</th>
+            </tr> <!-- Closes history header row definition -->
+            {% for row in history %} <!-- Dynamic loop code generating historical log table row for every record found in archive -->
+            <tr> <!-- Creates standard data record container row mapping historical log fields for single event -->
+                <td>{{ row.tail }}</td> 
+                <td>{{ row.task }}</td> <!-- Cell displaying detailed notes describing engineering actions taken -->
+                <td>{{ row.date }}</td> <!-- Cell displaying calendar date logging technical action implementation timestamp -->
+            </tr>
+            {% endfor %} <!-- Ends dynamic data loop iteration block for service log timeline grid -->
+        </table> <!-- Closes historical service archive data grid layout -->
